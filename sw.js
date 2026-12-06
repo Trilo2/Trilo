@@ -1,9 +1,9 @@
 /* =========================
    SERVICE WORKER — TRILO PWA
-   Optimisé pour la vitesse (v2)
+   Optimisé pour la vitesse (v4)
 ========================= */
 
-const CACHE_NAME = "trilo-v2";
+const CACHE_NAME = "trilo-v4";
 
 const ASSETS = [
   "/Trilo/",
@@ -12,7 +12,10 @@ const ASSETS = [
   "/Trilo/script.js",
   "/Trilo/langue.js",
   "/Trilo/logo-trilo.png",
-  "/Trilo/manifest.json"
+  "/Trilo/manifest.json",
+  "/Trilo/icon-192.png",
+  "/Trilo/apple-touch-icon.png",
+  "/Trilo/pwa.js"
 ];
 
 self.addEventListener("install", (event) => {

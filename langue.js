@@ -55,9 +55,27 @@ const TRADUCTIONS = {
 
   // Landing
   "landing.subtitle":   { fr: "Analyse. Progresse. Domine.", en: "Analyze. Progress. Dominate." },
-  "landing.desc":       { fr: "Le premier coach IA gratuit pour triathlètes. Analyse tes performances en natation, vélo et course à pied. Obtiens des conseils personnalisés, suis ta progression et compare-toi aux meilleurs.", en: "The first free AI coach for triathletes. Analyze your swim, bike and run performances. Get personalized tips, track your progress and compare yourself to the best." },
+  "landing.desc":       { fr: "Un coach gratuit pour triathlètes : analyse tes séances de natation, vélo et course à pied, reçois des conseils simples et suis ta progression.", en: "A free coach for triathletes: analyse your swim, bike and run sessions, get simple advice and track your progress." },
   "landing.cta.free":   { fr: "🚀 Commencer gratuitement", en: "🚀 Start for free" },
   "landing.cta.premium":{ fr: "⭐ Passer Premium",          en: "⭐ Go Premium" },
+  "landing.cta.analyse":{ fr: "📊 Analyser ma séance",      en: "📊 Analyse my session" },
+  "landing.cta.exemple":{ fr: "Voir un exemple ↓",          en: "See an example ↓" },
+  "etape.title":        { fr: "Comment ça marche ?",        en: "How does it work?" },
+  "etape.1.t":          { fr: "Entre ta séance",            en: "Enter your session" },
+  "etape.1.d":          { fr: "Distance et temps, ou un fichier de ta montre (.FIT, .GPX, .TCX).", en: "Distance and time, or a file from your watch (.FIT, .GPX, .TCX)." },
+  "etape.2.t":          { fr: "Reçois ton score",           en: "Get your score" },
+  "etape.2.d":          { fr: "Un score sur 100 par discipline, avec des conseils simples.", en: "A score out of 100 for each sport, with simple advice." },
+  "etape.3.t":          { fr: "Suis ta progression",        en: "Track your progress" },
+  "etape.3.d":          { fr: "Crée un objectif, suis ton plan et vois ta forme semaine après semaine.", en: "Set a goal, follow your plan and see your form week after week." },
+  "ex.titre":           { fr: "Exemple de résultat",        en: "Example result" },
+  "ex.swim":            { fr: "🏊 Natation · 1 000 m en 25:00", en: "🏊 Swim · 1,000 m in 25:00" },
+  "ex.bike":            { fr: "🚴 Vélo · 30 km en 1h15",    en: "🚴 Bike · 30 km in 1h15" },
+  "ex.run":             { fr: "🏃 Course · 5 km en 27:30",  en: "🏃 Run · 5 km in 27:30" },
+  "ex.global":          { fr: "Score global",               en: "Overall score" },
+  "ex.level":           { fr: "Niveau 3 🔥 Bon niveau",     en: "Level 3 🔥 Good level" },
+  "ex.top":             { fr: "💚 Ton sport dominant : vélo", en: "💚 Your top sport: bike" },
+  "ex.note":            { fr: "Exemple avec des valeurs inventées : ton score sera calculé avec tes vraies performances.", en: "Example with made-up values: your score will be calculated from your real performances." },
+  "ex.cta":             { fr: "Calculer mon score →",       en: "Calculate my score →" },
   "landing.explore":    { fr: "🧭 Explore Trilo",           en: "🧭 Explore Trilo" },
 
   // Cartes navigation
@@ -195,6 +213,22 @@ const TRADUCTIONS = {
   "calc.info.p1":    { fr: "L'allure de course se mesure en minutes par kilomètre (min/km). Pour la calculer, on divise le temps total par la distance parcourue. Par exemple, si tu cours 10 km en 50 minutes, ton allure est de 5:00 min/km.", en: "Running pace is measured in minutes per kilometer (min/km). To calculate it, divide the total time by the distance covered. For example, if you run 10 km in 50 minutes, your pace is 5:00 min/km." },
   "calc.info.p2":    { fr: "La vitesse, elle, s'exprime en kilomètres par heure (km/h). Une allure de 5:00 min/km correspond à une vitesse de 12 km/h. Ce calculateur fait les deux conversions automatiquement et te montre tes temps de passage sur les distances classiques : 1 km, 5 km, 10 km, semi-marathon et marathon.", en: "Speed is expressed in kilometers per hour (km/h). A pace of 5:00 min/km equals a speed of 12 km/h. This calculator does both conversions automatically and shows your split times over classic distances: 1 km, 5 km, 10 km, half-marathon and marathon." },
   "calc.info.p3":    { fr: "Que tu prépares ta première course ou que tu vises un record personnel, connaître ton allure cible est essentiel pour bien gérer ton effort le jour J.", en: "Whether you're preparing for your first race or aiming for a personal record, knowing your target pace is essential to manage your effort on race day." },
+
+  // Page « Prépare ta course »
+  "course.title":    { fr: "Prépare ta course", en: "Get ready for race day" },
+  "course.subtitle": { fr: "Transitions, matériel, météo, nutrition : la « 4e discipline » du triathlon — gratuit, sans compte", en: "Transitions, gear, weather, nutrition: triathlon's \"fourth discipline\" — free, no account needed" },
+  "course.info.title":{ fr: "Pourquoi préparer ses transitions ?", en: "Why prepare your transitions?" },
+  "course.info.p1":  { fr: "En triathlon, le chronomètre tourne aussi dans le parc à vélos. T1 est la transition entre la natation et le vélo, T2 celle entre le vélo et la course à pied. Un sac bien préparé et quelques réflexes simples évitent de perdre du temps, et surtout de stresser le matin de la course.", en: "In triathlon the clock keeps running in the bike park too. T1 is the swim-to-bike transition, T2 the bike-to-run one. A well-packed bag and a few simple habits save time and, above all, stress on race morning." },
+  "course.info.p2":  { fr: "La checklist de cette page s'adapte à ta distance (du XS à l'Ironman), à la température prévue, à la pluie et à la température de l'eau. La nutrition, elle, se calcule à partir de la durée que tu vises sur le vélo et en course à pied.", en: "The checklist on this page adapts to your distance (from XS to Ironman), the expected temperature, rain and water temperature. Nutrition is calculated from the time you expect on the bike and on the run." },
+  "course.faq.q1":   { fr: "Que veulent dire T1 et T2 en triathlon ?", en: "What do T1 and T2 mean in triathlon?" },
+  "course.faq.a1":   { fr: "T1 est la transition entre la natation et le vélo, T2 la transition entre le vélo et la course à pied. Elles se déroulent dans le parc à vélos et comptent dans ton temps total.", en: "T1 is the transition between the swim and the bike, T2 the transition between the bike and the run. They take place in the bike park and count towards your total time." },
+  "course.faq.q2":   { fr: "Combien de glucides par heure faut-il en triathlon ?", en: "How many carbs per hour do you need in triathlon?" },
+  "course.faq.a2":   { fr: "Pour un adulte entraîné, les repères habituels vont d'environ 30 à 60 g de glucides par heure sur un effort de 1 h à 2 h 30, et jusqu'à 60 à 90 g par heure sur les très longues distances à vélo. Ce sont des repères généraux : teste toujours ta nutrition à l'entraînement et demande conseil à un médecin ou à un professionnel si tu as un doute.", en: "For a trained adult, the usual guidelines are around 30 to 60 g of carbs per hour for efforts of 1 h to 2 h 30, and up to 60 to 90 g per hour on very long bike rides. These are general guidelines: always test your nutrition in training and ask a doctor or a professional if you have any doubt." },
+  "course.faq.q3":   { fr: "La combinaison néoprène est-elle obligatoire ?", en: "Is a wetsuit compulsory?" },
+  "course.faq.a3":   { fr: "Non. Son usage dépend de la température de l'eau et du règlement de la course : vérifie toujours celui de ton épreuve.", en: "No. Whether it is allowed depends on the water temperature and the race rules: always check your event's rules." },
+  "obj.course.title":{ fr: "Prépare ta course", en: "Get ready for race day" },
+  "obj.course.sub":  { fr: "Checklist T1/T2 selon la météo et calcul de nutrition — gratuit", en: "T1/T2 checklist based on the weather and nutrition calculator — free" },
+  "footer.course":   { fr: "Préparer sa course", en: "Race preparation" },
   "calc.ph.dist":    { fr: "Ex : 10", en: "Ex: 10" },
   "calc.ph.temps":   { fr: "Ex : 50:00", en: "Ex: 50:00" },
 
@@ -249,6 +283,8 @@ const TRADUCTIONS = {
   "prem.f7d":        { fr: "Estime tes temps sur 5km, 10km, semi et marathon", en: "Estimate your times on 5km, 10km, half and marathon" },
   "prem.f8":         { fr: "Export PDF", en: "PDF export" },
   "prem.f8d":        { fr: "Génère un beau rapport de tes performances à partager", en: "Generate a nice report of your performances to share" },
+  "prem.f9":        { fr: "Plan qui s'adapte", en: "Adaptive plan" },
+  "prem.f9d":        { fr: "Bouton « J'ai un imprévu » : ton calendrier se réorganise simplement quand la vie change tes plans", en: "\"Something came up\" button: your calendar simply reshuffles when life changes your plans" },
   "prem.offre.badge":{ fr: "🎁 OFFRE DE LANCEMENT", en: "🎁 LAUNCH OFFER" },
   "prem.offre.txt":  { fr: "Premium GRATUIT À VIE pour les 5 premières personnes qui créent un compte ! Sois rapide, les places sont limitées.", en: "FREE Premium FOR LIFE for the first 5 people who create an account! Be quick, spots are limited." },
   "offre.banniere":     { fr: "Premium GRATUIT À VIE pour les 5 premiers inscrits ! Places limitées.", en: "FREE Premium FOR LIFE for the first 5 sign-ups! Limited spots." },
@@ -306,6 +342,9 @@ function appliquerLangue() {
   // Régénérer le contenu JS qui dépend de la langue
   if (typeof window.rafraichirObjectif === "function") window.rafraichirObjectif();
   if (typeof window.rafraichirProfil === "function") window.rafraichirProfil();
+  if (typeof window.rafraichirForme === "function") window.rafraichirForme();
+  if (typeof window.rafraichirCourse === "function") window.rafraichirCourse();
+  if (window.TriloCloud && typeof window.TriloCloud.afficher === "function") window.TriloCloud.afficher();
   if (typeof window.rafraichirAmis === "function") window.rafraichirAmis();
   if (typeof window.rafraichirProgression === "function") window.rafraichirProgression();
   if (typeof window.rafraichirExport === "function") window.rafraichirExport();

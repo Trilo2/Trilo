@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Préparer sa course de triathlon : checklist T1/T2 et nutrition — gratuit | Trilo</title>
+  <meta name="description" content="Prépare ta course de triathlon : checklist de transitions (T1, T2) qui s'adapte à la distance et à la météo, plus un calculateur de nutrition et d'hydratation. Gratuit, sans compte.">
+  <meta name="keywords" content="checklist triathlon, transition T1 T2, préparer un triathlon, matériel triathlon, nutrition triathlon, glucides par heure, hydratation triathlon, parc à vélos, sac de triathlon">
+  <link rel="icon" type="image/png" href="logo-trilo.png">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Préparer sa course de triathlon : checklist T1/T2 et nutrition">
+  <meta property="og:description" content="Checklist de transitions adaptée à ta distance et à la météo, plus calcul de nutrition et d'hydratation. Gratuit.">
+  <meta property="og:url" content="https://trilo2.github.io/Trilo/course.html">
+  <meta property="og:type" content="website">
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZY73QCQGWZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZY73QCQGWZ');
+  </script>
+
+  <!-- Données structurées (SEO) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Préparer sa course Trilo",
+    "description": "Checklist de transitions T1/T2 adaptée à la distance et à la météo, avec calcul de nutrition et d'hydratation pour le triathlon.",
+    "url": "https://trilo2.github.io/Trilo/course.html",
+    "applicationCategory": "SportsApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "EUR"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Que veulent dire T1 et T2 en triathlon ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "T1 est la transition entre la natation et le vélo, T2 la transition entre le vélo et la course à pied. Elles se déroulent dans le parc à vélos et comptent dans ton temps total."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Combien de glucides par heure faut-il en triathlon ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pour un adulte entraîné, les repères habituels vont d'environ 30 à 60 g de glucides par heure sur un effort de 1 h à 2 h 30, et jusqu'à 60 à 90 g par heure sur les très longues distances à vélo. Ce sont des repères généraux : teste toujours ta nutrition à l'entraînement et demande conseil à un médecin ou à un professionnel si tu as un doute."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "La combinaison néoprène est-elle obligatoire ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Non. Son usage dépend de la température de l'eau et du règlement de la course : vérifie toujours celui de ton épreuve."
+        }
+      }
+    ]
+  }
+  </script>
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00d4ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Trilo">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="navbar-logo" style="text-decoration:none;">
+      <img src="logo-trilo.png" alt="Trilo" class="navbar-logo-img">
+      <span>TRILO</span>
+    </a>
+    <div class="navbar-links" id="navbar-links">
+      <a href="index.html" data-i18n="nav.accueil">🏠 Accueil</a>
+      <a href="analyser.html" data-i18n="nav.analyser">📊 Analyser</a>
+      <a href="calculateur.html" data-i18n="nav.calculateur">🧮 Calculateur</a>
+      <a href="jeux.html" data-i18n="nav.jeux">🎮 Jeux</a>
+      <a href="blog.html" data-i18n="nav.blog">📝 Blog</a>
+      <a href="objectifs.html" data-i18n="nav.objectifs">🎯 Objectifs</a>
+      <a href="dashboard.html" data-i18n="nav.dashboard">📈 Dashboard</a>
+      <a href="profil.html" data-i18n="nav.profil">👤 Profil</a>
+      <a href="premium.html" data-i18n="nav.premium">⭐ Premium</a>
+    </div>
+    <button class="langue-btn" id="langueBtn">EN</button>
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html" class="mobile-link" data-i18n="nav.accueil">🏠 Accueil</a>
+    <a href="analyser.html" class="mobile-link" data-i18n="nav.analyser">📊 Analyser</a>
+    <a href="calculateur.html" class="mobile-link" data-i18n="nav.calculateur">🧮 Calculateur</a>
+    <a href="jeux.html" class="mobile-link" data-i18n="nav.jeux">🎮 Jeux</a>
+    <a href="blog.html" class="mobile-link" data-i18n="nav.blog">📝 Blog</a>
+    <a href="objectifs.html" class="mobile-link" data-i18n="nav.objectifs">🎯 Objectifs</a>
+    <a href="dashboard.html" class="mobile-link" data-i18n="nav.dashboard">📈 Dashboard</a>
+    <a href="profil.html" class="mobile-link" data-i18n="nav.profil">👤 Profil</a>
+    <a href="premium.html" class="mobile-link" data-i18n="nav.premium">⭐ Premium</a>
+  </div>
+
+  <main class="app">
+
+    <div class="page-header">
+      <span class="page-header-icon">🏁</span>
+      <h1 data-i18n="course.title">Prépare ta course</h1>
+      <p data-i18n="course.subtitle">Transitions, matériel, météo, nutrition : la « 4e discipline » du triathlon — gratuit, sans compte</p>
+    </div>
+
+    <!-- Rempli par course.js -->
+    <div id="courseApp">
+      <noscript><p>Cette page a besoin de JavaScript pour afficher ta checklist.</p></noscript>
+    </div>
+
+    <!-- Explication SEO -->
+    <section class="calc-info">
+      <h2 data-i18n="course.info.title">Pourquoi préparer ses transitions ?</h2>
+      <p data-i18n="course.info.p1">En triathlon, le chronomètre tourne aussi dans le parc à vélos. T1 est la transition entre la natation et le vélo, T2 celle entre le vélo et la course à pied. Un sac bien préparé et quelques réflexes simples évitent de perdre du temps, et surtout de stresser le matin de la course.</p>
+      <p data-i18n="course.info.p2">La checklist de cette page s'adapte à ta distance (du XS à l'Ironman), à la température prévue, à la pluie et à la température de l'eau. La nutrition, elle, se calcule à partir de la durée que tu vises sur le vélo et en course à pied.</p>
+
+      <h3 data-i18n="course.faq.q1">Que veulent dire T1 et T2 en triathlon ?</h3>
+      <p data-i18n="course.faq.a1">T1 est la transition entre la natation et le vélo, T2 la transition entre le vélo et la course à pied. Elles se déroulent dans le parc à vélos et comptent dans ton temps total.</p>
+      <h3 data-i18n="course.faq.q2">Combien de glucides par heure faut-il en triathlon ?</h3>
+      <p data-i18n="course.faq.a2">Pour un adulte entraîné, les repères habituels vont d'environ 30 à 60 g de glucides par heure sur un effort de 1 h à 2 h 30, et jusqu'à 60 à 90 g par heure sur les très longues distances à vélo. Ce sont des repères généraux : teste toujours ta nutrition à l'entraînement et demande conseil à un médecin ou à un professionnel si tu as un doute.</p>
+      <h3 data-i18n="course.faq.q3">La combinaison néoprène est-elle obligatoire ?</h3>
+      <p data-i18n="course.faq.a3">Non. Son usage dépend de la température de l'eau et du règlement de la course : vérifie toujours celui de ton épreuve.</p>
+    </section>
+
+  </main>
+
+  <script>
+    // Menu hamburger
+    const hamBtn = document.getElementById("hamburgerBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+    if (hamBtn && mobileMenu) {
+      hamBtn.addEventListener("click", () => {
+        hamBtn.classList.toggle("active");
+        mobileMenu.classList.toggle("open");
+      });
+    }
+  </script>
+  <script src="course.js" defer></script>
+  <script src="langue.js" defer></script>
+  <script src="pwa.js" defer></script>
+</body>
+</html>

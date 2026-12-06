@@ -34,6 +34,9 @@ const firebaseConfig = {
 const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getFirestore(app);
+// Partagés avec cloud.js (sauvegarde du plan dans le compte)
+window._triloAuth = auth;
+window._triloDb = db;
 
 let currentUser = null;
 let isPremium   = false;
@@ -1222,6 +1225,7 @@ async function verifierPremium(user) {
   if (typeof window.rafraichirCalendrier === "function") window.rafraichirCalendrier();
   if (typeof window.rafraichirObjectif === "function") window.rafraichirObjectif();
   if (typeof window.rafraichirProfil === "function") window.rafraichirProfil();
+  if (typeof window.rafraichirForme === "function") window.rafraichirForme();
 }
 
 async function afficherEtatAuth() {
@@ -1272,6 +1276,7 @@ onAuthStateChanged(auth, async (user) => {
     if (typeof window.rafraichirCalendrier === "function") window.rafraichirCalendrier();
     if (typeof window.rafraichirObjectif === "function") window.rafraichirObjectif();
     if (typeof window.rafraichirProfil === "function") window.rafraichirProfil();
+    if (typeof window.rafraichirForme === "function") window.rafraichirForme();
     if (el("leaderboard"))        el("leaderboard").innerHTML        = "🔒 Connecte-toi pour accéder au classement.";
     if (el("comparison"))         el("comparison").innerHTML         = "🔒 Connecte-toi pour comparer tes performances.";
     if (el("advancedComparison")) el("advancedComparison").innerHTML = "🔒 Premium requis.";

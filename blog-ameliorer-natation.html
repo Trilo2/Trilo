@@ -31,6 +31,14 @@
     "inLanguage": "fr"
   }
   </script>
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00d4ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Trilo">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
   <nav class="navbar">
@@ -93,5 +101,6 @@
     const mobileMenu = document.getElementById("mobileMenu");
     if (hamBtn && mobileMenu) { hamBtn.addEventListener("click", () => { hamBtn.classList.toggle("active"); mobileMenu.classList.toggle("open"); }); }
   </script>
+  <script src="pwa.js" defer></script>
 </body>
 </html>

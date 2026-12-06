@@ -14,6 +14,14 @@
     gtag('js', new Date());
     gtag('config', 'G-ZY73QCQGWZ');
   </script>
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00d4ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Trilo">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 
 <body>
@@ -136,6 +144,13 @@
           </div>
         </div>
         <div class="premium-feature">
+          <div class="premium-feature-icon">🔄</div>
+          <div>
+            <strong data-i18n="prem.f9">Plan qui s'adapte</strong>
+            <span data-i18n="prem.f9d">Bouton « J'ai un imprévu » : ton calendrier se réorganise simplement quand la vie change tes plans</span>
+          </div>
+        </div>
+        <div class="premium-feature">
           <div class="premium-feature-icon">🔮</div>
           <div>
             <strong data-i18n="prem.f7">Prédicteur de temps</strong>
@@ -224,5 +239,6 @@
   <script type="module" src="script.js"></script>
   <script type="module" src="stats.js"></script>
   <script src="langue.js" defer></script>
+  <script src="pwa.js" defer></script>
 </body>
 </html>

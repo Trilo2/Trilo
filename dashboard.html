@@ -14,6 +14,14 @@
     gtag('js', new Date());
     gtag('config', 'G-ZY73QCQGWZ');
   </script>
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00d4ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Trilo">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 
 <body>
@@ -87,6 +95,9 @@
     </section>
 
     <!-- DASHBOARD -->
+    <!-- MA FORME EN 3 SECONDES -->
+    <div id="carteFormeZone"></div>
+
     <section class="dashboard-card">
       <div class="dashboard-head">
         <span>📊</span>
@@ -237,7 +248,11 @@
   <button id="scrollTopBtn" type="button" aria-label="Retour en haut" style="display:none;">↑</button>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <script src="adaptation.js"></script>
+  <script src="forme.js"></script>
+  <script src="cloud-core.js"></script>
   <script type="module" src="script.js"></script>
+  <script type="module" src="cloud.js"></script>
   <script type="module" src="parcours.js"></script>
   <script type="module" src="historique.js"></script>
   <script type="module" src="stats.js"></script>
@@ -245,5 +260,6 @@
   <script src="progression.js" defer></script>
   <script src="export.js" defer></script>
   <script src="langue.js" defer></script>
+  <script src="pwa.js" defer></script>
 </body>
 </html>

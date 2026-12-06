@@ -13,28 +13,7 @@ function L(fr, en) {
 
 // Traduit les libellés de séance courants à l'affichage (EN seulement)
 function trad_libelle(txt) {
-  if (objLang() !== "en") return txt;
-  const dico = {
-    "Repos": "Rest",
-    "Repos / Étirements": "Rest / Stretching",
-    "Repos actif": "Active rest",
-    "Natation": "Swimming",
-    "Course": "Running",
-    "Vélo": "Cycling",
-    "Footing": "Easy run",
-    "Fractionné": "Intervals",
-    "Tempo": "Tempo",
-    "Sortie longue": "Long ride/run",
-    "Technique": "Technique",
-    "Intervalles": "Intervals",
-    "Brique": "Brick",
-    "min": "min"
-  };
-  let out = txt;
-  for (const [fr, en] of Object.entries(dico)) {
-    out = out.replace(new RegExp(fr, "g"), en);
-  }
-  return out;
+  return window.TriloAdapt ? window.TriloAdapt.traduireLibelle(txt, objLang()) : txt;
 }
 
 // Programmes d'entraînement par type de course
@@ -361,12 +340,21 @@ function obtenirObjectif() {
   return JSON.parse(localStorage.getItem("triloObjectif")) || null;
 }
 
-function sauverObjectif(obj) {
+// silencieux = true : simple mise à niveau ou changement de mois affiché → on ne
+// touche pas à la date de modification et on n'envoie rien dans le compte.
+function sauverObjectif(obj, silencieux) {
+  if (!silencieux) obj.majLe = Date.now();
   localStorage.setItem("triloObjectif", JSON.stringify(obj));
+  if (!silencieux && window.TriloCloud) window.TriloCloud.pousserPlusTard();
 }
 
 function supprimerObjectif() {
   localStorage.removeItem("triloObjectif");
+  if (window.TriloCloud) window.TriloCloud.supprimer();
+}
+
+function majEtatCloud() {
+  if (window.TriloCloud && window.TriloCloud.afficher) window.TriloCloud.afficher();
 }
 
 function getMeilleureSession(sport) {
@@ -514,8 +502,12 @@ function afficherObjectif() {
       afficherObjectif();
     });
 
+    majEtatCloud();
     return;
   }
+
+  // Plan jour par jour (suivi des séances). Les anciens objectifs sont mis à niveau ici.
+  if (window.TriloAdapt && window.TriloAdapt.assurerJours(obj, PROGRAMMES)) sauverObjectif(obj, true);
 
   // Objectif défini : afficher le récap + calendrier
   const { sport, distance, tempsMin, categorie, programme, semaines } = obj;
@@ -604,6 +596,20 @@ function afficherObjectif() {
     html += genererHTMLCalendrier(obj);
   }
 
+  if (programme && PROGRAMMES[programme] && window.TriloAgenda) {
+    html += `
+      <div class="agenda-bloc" id="agendaBloc">
+        <strong>📅 ${L("Rappels dans ton agenda", "Reminders in your calendar")}</strong>
+        <p>${L("Télécharge ton plan : chaque séance arrive dans Google Agenda, Apple Calendrier ou Outlook, avec un rappel.", "Download your plan: each session lands in Google Calendar, Apple Calendar or Outlook, with a reminder.")}</p>
+        <div class="agenda-ligne">
+          <label for="agendaHeure">${L("Heure", "Time")}</label>
+          <input type="time" id="agendaHeure" value="${localStorage.getItem("triloAgendaHeure") || "18:00"}">
+          <button type="button" id="agendaBtn" class="objectif-save-btn">⬇️ ${L("Ajouter à mon agenda (.ics)", "Add to my calendar (.ics)")}</button>
+        </div>
+        <p class="agenda-note" id="agendaNote">${L("Ce sont des rappels de ton agenda, pas des notifications de Trilo. Si tu changes ton plan (imprévu), retélécharge le fichier.", "These are reminders from your calendar, not Trilo notifications. If your plan changes (setback), download the file again.")}</p>
+      </div>`;
+  }
+
   html += `<button id="objDeleteBtn" class="objectif-delete-btn">🔄 Définir un nouvel objectif</button>`;
 
   zone.innerHTML = html;
@@ -613,7 +619,7 @@ function afficherObjectif() {
     const o = obtenirObjectif();
     o.moisAffiche--;
     if (o.moisAffiche < 0) { o.moisAffiche = 11; o.anneeAffichee--; }
-    sauverObjectif(o);
+    sauverObjectif(o, true);
     afficherObjectif();
   });
 
@@ -621,19 +627,113 @@ function afficherObjectif() {
     const o = obtenirObjectif();
     o.moisAffiche++;
     if (o.moisAffiche > 11) { o.moisAffiche = 0; o.anneeAffichee++; }
-    sauverObjectif(o);
+    sauverObjectif(o, true);
     afficherObjectif();
   });
 
+  document.getElementById("agendaBtn")?.addEventListener("click", () => {
+    const o = obtenirObjectif();
+    const heure = document.getElementById("agendaHeure")?.value || "18:00";
+    try { localStorage.setItem("triloAgendaHeure", heure); } catch (e) {}
+    const aujourdhui = window.TriloAdapt ? window.TriloAdapt.cleDate(new Date()) : null;
+    const r = window.TriloAgenda.telecharger(o.jours || [], { heure, lang: objLang(), aujourdhui, inclureDetail: window._triloIsPremium === true });
+    const note = document.getElementById("agendaNote");
+    if (note && !r.nombre) note.textContent = L("Aucune séance à venir à ajouter.", "No upcoming session to add.");
+    else if (note) note.textContent = L(`✅ ${r.nombre} séances prêtes : ouvre le fichier téléchargé pour les ajouter à ton agenda.`, `✅ ${r.nombre} sessions ready: open the downloaded file to add them to your calendar.`);
+  });
+
   document.getElementById("objDeleteBtn")?.addEventListener("click", () => {
-    if (confirm("Supprimer ton objectif et ton calendrier ?")) {
+    if (confirm(L("Supprimer ton objectif et ton calendrier ?", "Delete your goal and your calendar?"))) {
       supprimerObjectif();
       afficherObjectif();
     }
   });
+
+  if (typeof window.rafraichirForme === "function") window.rafraichirForme();
+  majEtatCloud();
 }
 
+// ===== SUIVI DES SÉANCES + « J'AI UN IMPRÉVU » =====
+function jourLabel(cle) {
+  const d = window.TriloAdapt.dateDepuisCle(cle);
+  return d.toLocaleDateString(objLang() === "en" ? "en-GB" : "fr-FR", { weekday: "long", day: "numeric", month: "long" });
+}
+
+function nomSport(type) {
+  const noms = {
+    natation: L("natation", "swimming"), "vélo": L("vélo", "cycling"),
+    course: L("course à pied", "running"), brique: L("brique", "brick")
+  };
+  return noms[type] || type;
+}
+
+// Explique en une phrase ce que Trilo a fait pour un imprévu
+function texteAdaptation(a) {
+  switch (a.action) {
+    case "legere":
+      return L(`Je ne rattrape pas toute la séance : ce serait risqué. À la place, j'ai mis une séance facile de ${a.duree} min de ${nomSport(a.sport)} le ${jourLabel(a.vers)}, pour garder ton rythme.`,
+               `I'm not making up the whole session: that would be risky. Instead I added an easy ${a.duree}-minute ${nomSport(a.sport)} session on ${jourLabel(a.vers)} to keep your rhythm.`);
+    case "prolongee":
+      return L(`Je ne rattrape pas la séance. J'ai seulement ajouté +${a.bonus} min d'endurance facile à ta prochaine séance de ${nomSport(a.sport)} (${jourLabel(a.vers)}).`,
+               `I'm not making up the session. I only added +${a.bonus} min of easy endurance to your next ${nomSport(a.sport)} session (${jourLabel(a.vers)}).`);
+    case "allegee":
+      return L(`Tu as déjà manqué 2 grosses séances cette semaine : je n'ajoute rien et j'ai allégé la séance du ${jourLabel(a.allegee)}. Fais seulement les deux tiers des séries.`,
+               `You've already missed 2 big sessions this week: I'm adding nothing and I made the ${jourLabel(a.allegee)} session lighter. Do only two thirds of the sets.`);
+    case "repos":
+      return L("C'est un jour de repos, il n'y a rien à adapter.", "It's a rest day, there's nothing to adapt.");
+    default:
+      return L("Pas de rattrapage : une séance ratée ne se rattrape pas, et tout entasser serait risqué. Ta semaine ne change pas.",
+               "No catch-up: a missed session can't be made up, and cramming everything in would be risky. Your week doesn't change.");
+  }
+}
+
+// Retrouve l'adaptation faite pour un imprévu (pour la réafficher dans la séance)
+function adaptationStockee(jours, dateStr) {
+  const k = jours.findIndex(j => j.eff && j.eff.from === dateStr);
+  if (k < 0) return { action: "tombe" };
+  const e = jours[k].eff;
+  return { action: e.origine, vers: jours[k].date, allegee: jours[k].date, bonus: e.bonus, duree: window.TriloAdapt.minutes(e.libelle), sport: e.type };
+}
+
+function banniereImprevu(a, dateStr) {
+  return `
+    <div class="cal-banniere">
+      <strong>🔄 ${L("J'ai adapté ta semaine", "I adapted your week")}</strong>
+      <p>${texteAdaptation(a)}</p>
+      <p class="cal-banniere-prudence">${L("Si ton imprévu est une blessure ou une maladie, ignore ces ajouts et repose-toi.", "If your setback is an injury or illness, ignore these additions and rest.")}</p>
+      <button class="cal-banniere-btn" onclick="window._triloStatut('${dateStr}', null)">↩️ ${L("Annuler", "Undo")}</button>
+    </div>`;
+}
+
+function fermerPopupSeance() {
+  document.getElementById("seancePopup")?.classList.remove("seance-popup-show");
+}
+
+// statut : "fait" | "rate" | "imprevu" | null (retirer)
+window._triloStatut = function(dateStr, statut) {
+  const T = window.TriloAdapt;
+  const obj = obtenirObjectif();
+  if (!T || !obj || !obj.jours) return;
+  const idx = obj.jours.findIndex(j => j.date === dateStr);
+  if (idx < 0) return;
+
+  // « J'ai un imprévu » : réservé à Premium
+  if (statut === "imprevu" && window._triloIsPremium !== true) {
+    const zone = document.getElementById("popupImprevuLock");
+    if (zone) zone.style.display = "block";
+    return;
+  }
+
+  const aujourdhui = T.indexAujourdhui(obj.jours, T.cleDate(new Date()));
+  const res = T.appliquerStatut(obj, idx, statut, aujourdhui);
+  sauverObjectif(obj);
+  if (statut === "imprevu") window._triloBanniere = banniereImprevu(res, dateStr);
+  fermerPopupSeance();
+  afficherObjectif();
+};
+
 function genererHTMLCalendrier(obj) {
+  const T = window.TriloAdapt;
   const isPremium = window._triloIsPremium === true;
   const moisNoms = objLang() === "en"
     ? ["January","February","March","April","May","June","July","August","September","October","November","December"]
@@ -644,19 +744,14 @@ function genererHTMLCalendrier(obj) {
 
   const mois  = obj.moisAffiche;
   const annee = obj.anneeAffichee;
-  const dateDebut = new Date(obj.dateDebut);
-  const jourPlan = PROGRAMMES[obj.programme]?.semaine || [];
+  const jours = obj.jours || [];
+  const index = {};
+  jours.forEach((j, i) => { index[j.date] = i; });
+  const aujourdhui = T.cleDate(new Date());
 
-  // Map des séances
-  const seancesMap = {};
-  for (let s = 0; s < obj.semaines; s++) {
-    for (let j = 0; j < 7; j++) {
-      const date = new Date(dateDebut);
-      date.setDate(dateDebut.getDate() + s * 7 + j);
-      const seance = jourPlan[j] || jourPlan[(s * 7 + j) % 7];
-      seancesMap[date.toISOString().split("T")[0]] = seance;
-    }
-  }
+  // Message « J'ai adapté ta semaine » : affiché une seule fois
+  const banniere = window._triloBanniere || "";
+  window._triloBanniere = "";
 
   const premierJour = new Date(annee, mois, 1);
   const dernierJour = new Date(annee, mois + 1, 0);
@@ -666,10 +761,17 @@ function genererHTMLCalendrier(obj) {
     <div style="margin-top:24px;padding-top:24px;border-top:1px solid var(--border);">
       <h4 style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:3px;color:var(--text-muted);margin-bottom:14px;">📅 ${L("CALENDRIER D'ENTRAÎNEMENT", "TRAINING CALENDAR")}</h4>
 
+      ${banniere}
+
       <div class="cal-header">
         <button id="calPrevBtn" class="cal-nav-btn">←</button>
         <h3>${moisNoms[mois]} ${annee}</h3>
         <button id="calNextBtn" class="cal-nav-btn">→</button>
+      </div>
+
+      <div class="cal-legende">
+        <span>✅ ${L("faite", "done")}</span><span>❌ ${L("ratée", "missed")}</span><span>🔄 ${L("imprévu", "setback")}</span><span>✨ ${L("séance adaptée", "adapted session")}</span>
+        <span class="cal-legende-aide">${L("Touche une séance pour la valider", "Tap a session to log it")}</span>
       </div>
 
       <div class="cal-grid">
@@ -684,23 +786,26 @@ function genererHTMLCalendrier(obj) {
   window._triloSeancesCal = {};
 
   for (let d = 1; d <= dernierJour.getDate(); d++) {
-    const date = new Date(annee, mois, d);
-    const dateStr = date.toISOString().split("T")[0];
-    const seance = seancesMap[dateStr];
-    const today = new Date().toISOString().split("T")[0];
-    const isToday = dateStr === today;
+    const dateStr = T.cleDate(new Date(annee, mois, d));
+    const idx = index[dateStr];
+    const isToday = dateStr === aujourdhui;
 
-    if (seance) {
-      const color = TYPES_COULEURS[seance.type];
+    if (idx !== undefined) {
+      const jour = jours[idx];
+      const seance = T.effective(jour);
+      const color = TYPES_COULEURS[seance.type] || "#4a6080";
       const detail = isPremium && seance.premium
         ? `<div class="cal-cell-detail">${seance.premium}</div>`
         : seance.premium ? `<div class="cal-cell-locked">🔒</div>` : "";
       const reposClass = seance.type === "repos" ? "cal-cell-repos" : "";
+      const badge = jour.statut === "fait" ? "✅" : jour.statut === "rate" ? "❌" : jour.statut === "imprevu" ? "🔄" : "";
+      const statutClass = jour.statut ? ` cal-st-${jour.statut}` : "";
+      const adaptClass = jour.eff ? " cal-adapt" : "";
       const cellId = `cal-${dateStr}`;
-      window._triloSeancesCal[cellId] = { seance, dateStr, jour: d, isPremium };
+      window._triloSeancesCal[cellId] = { dateStr, jour: d, idx };
       html += `
-        <div class="cal-cell cal-cell-clickable ${isToday ? "cal-today" : ""} ${reposClass}" style="border-left:3px solid ${color};" onclick="window._triloOuvrirSeance('${cellId}')">
-          <div class="cal-cell-day">${d}</div>
+        <div class="cal-cell cal-cell-clickable ${isToday ? "cal-today" : ""} ${reposClass}${statutClass}${adaptClass}" style="border-left:3px solid ${color};" onclick="window._triloOuvrirSeance('${cellId}')">
+          <div class="cal-cell-day">${d}${badge ? `<span class="cal-badge">${badge}</span>` : ""}${jour.eff ? `<span class="cal-badge">✨</span>` : ""}</div>
           <div class="cal-cell-label">${trad_libelle(seance.libelle)}</div>
           ${detail}
         </div>
@@ -715,7 +820,7 @@ function genererHTMLCalendrier(obj) {
   if (!isPremium) {
     html += `
       <div class="cal-premium-teaser">
-        🔒 <strong>Trilo Premium</strong> : débloque les détails de chaque séance (séries, allures, récupération)
+        🔒 <strong>Trilo Premium</strong> : ${L("détails de chaque séance (séries, allures, récupération) et bouton « J'ai un imprévu » qui adapte ta semaine", "full details of each session (sets, paces, recovery) and the “I have a setback” button that adapts your week")}
       </div>
     `;
   }
@@ -726,12 +831,20 @@ function genererHTMLCalendrier(obj) {
 
 // Ouvrir le popup détaillé d'une séance
 window._triloOuvrirSeance = function(cellId) {
+  const T = window.TriloAdapt;
   const data = window._triloSeancesCal?.[cellId];
-  if (!data) return;
+  const obj = obtenirObjectif();
+  if (!data || !obj || !obj.jours || !T) return;
 
-  const { seance, jour, isPremium } = data;
+  const isPremium = window._triloIsPremium === true;
+  const jours = obj.jours;
+  const jourPlan = jours[data.idx];
+  const seance = T.effective(jourPlan);
+  const jour = data.jour;
   const details = genererDetailsSeance(seance);
-  const color = TYPES_COULEURS[seance.type];
+  const color = TYPES_COULEURS[seance.type] || "#4a6080";
+  const aujourdhui = T.cleDate(new Date());
+  const estRepos = seance.type === "repos";
 
   let popup = document.getElementById("seancePopup");
   if (!popup) {
@@ -744,7 +857,7 @@ window._triloOuvrirSeance = function(cellId) {
   // Contenu détaillé
   let contenuDetails = "";
 
-  if (seance.type === "repos") {
+  if (estRepos) {
     contenuDetails = `
       <div class="seance-popup-section">
         <ul>${details.corps.map(c => `<li>${c}</li>`).join("")}</ul>
@@ -781,6 +894,64 @@ window._triloOuvrirSeance = function(cellId) {
     `;
   }
 
+  // Séance adaptée par Trilo : on explique pourquoi
+  let blocAdapt = "";
+  if (jourPlan.eff) {
+    const pourquoi = {
+      legere: L("Séance facile ajoutée pour garder ton rythme après un imprévu.", "Easy session added to keep your rhythm after a setback."),
+      prolongee: L("Un peu d'endurance facile ajoutée après un imprévu.", "A little easy endurance added after a setback."),
+      allegee: L("Séance allégée : tu as manqué 2 grosses séances. Fais environ les deux tiers des séries.", "Lighter session: you missed 2 big sessions. Do about two thirds of the sets.")
+    }[jourPlan.eff.origine];
+    if (pourquoi) blocAdapt = `<div class="seance-popup-adapt">✨ ${pourquoi}</div>`;
+  }
+
+  // Routine de renforcement / mobilité liée à la séance
+  let blocRoutine = "";
+  const routine = window.TriloRoutines
+    ? window.TriloRoutines.pour(seance, data.idx > 0 ? T.effective(jours[data.idx - 1]) : null, objLang())
+    : null;
+  if (routine) {
+    blocRoutine = `
+      <div class="seance-popup-routine">
+        <h4>${routine.emoji} ${L("Routine conseillée", "Suggested routine")} · ${routine.duree} min</h4>
+        <p class="routine-titre"><strong>${routine.titre}</strong> — ${routine.quand}</p>
+        <ul>${routine.exos.map(e => `<li>${e}</li>`).join("")}</ul>
+        <p class="routine-prudence">${routine.prudence}</p>
+      </div>`;
+  }
+
+  // Suivi : fait / ratée / imprévu
+  let blocSuivi = "";
+  if (!estRepos) {
+    const futur = jourPlan.date > aujourdhui;
+    const st = jourPlan.statut;
+    if (!st) {
+      blocSuivi = `
+        <div class="seance-suivi">
+          <h4>${L("Comment ça s'est passé ?", "How did it go?")}</h4>
+          <div class="seance-suivi-btns">
+            ${futur ? "" : `<button class="suivi-btn suivi-fait" onclick="window._triloStatut('${jourPlan.date}','fait')">✅ ${L("Faite", "Done")}</button>
+            <button class="suivi-btn suivi-rate" onclick="window._triloStatut('${jourPlan.date}','rate')">❌ ${L("Ratée", "Missed")}</button>`}
+            <button class="suivi-btn suivi-imprevu" onclick="window._triloStatut('${jourPlan.date}','imprevu')">🔄 ${L("J'ai un imprévu", "I have a setback")}${isPremium ? "" : " 🔒"}</button>
+          </div>
+          <div id="popupImprevuLock" class="seance-popup-premium" style="display:none;margin-top:10px;">
+            🔒 <strong>${L("Fonction Premium", "Premium feature")}</strong> — ${L("quand tu as un imprévu, Trilo recalcule ta semaine sans te mettre en danger.", "when you have a setback, Trilo recalculates your week without putting you at risk.")}
+            <a href="premium.html" style="color:var(--accent);">${L("Découvrir Premium", "Discover Premium")}</a>
+          </div>
+        </div>`;
+    } else {
+      const libStatut = { fait: L("✅ Séance faite", "✅ Session done"), rate: L("❌ Séance ratée", "❌ Session missed"), imprevu: L("🔄 Imprévu", "🔄 Setback") }[st];
+      blocSuivi = `
+        <div class="seance-suivi">
+          <h4>${libStatut}</h4>
+          ${st === "imprevu" ? `<p class="seance-suivi-texte">${texteAdaptation(adaptationStockee(jours, jourPlan.date))}</p>` : ""}
+          <div class="seance-suivi-btns">
+            <button class="suivi-btn" onclick="window._triloStatut('${jourPlan.date}', null)">↩️ ${st === "imprevu" ? L("Annuler l'imprévu (plan d'origine)", "Undo the setback (original plan)") : L("Retirer", "Remove")}</button>
+          </div>
+        </div>`;
+    }
+  }
+
   popup.innerHTML = `
     <div class="seance-popup-overlay" onclick="document.getElementById('seancePopup').classList.remove('seance-popup-show')"></div>
     <div class="seance-popup-content" style="border-top:4px solid ${color};">
@@ -792,12 +963,15 @@ window._triloOuvrirSeance = function(cellId) {
           <p>${L("Jour", "Day")} ${jour} · ${trad_libelle(seance.libelle.replace(/\p{Emoji}/u, "").trim())}</p>
         </div>
       </div>
+      ${blocAdapt}
       ${contenuDetails}
       ${details.conseil ? `
       <div class="seance-popup-conseil">
         <strong>💡 ${L("Conseil du coach", "Coach tip")}</strong>
         <p>${details.conseil}</p>
       </div>` : ""}
+      ${blocRoutine}
+      ${blocSuivi}
     </div>
   `;
 

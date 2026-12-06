@@ -52,3 +52,204 @@
 .coach-seance{margin:14px 0;padding:14px 16px;background:rgba(0,212,255,0.06);border-left:3px solid var(--accent);border-radius:8px;font-size:14px;line-height:1.6;}
 .coach-evo{margin:14px 0;padding:14px 16px;background:rgba(16,185,129,0.07);border-left:3px solid #10b981;border-radius:8px;font-size:14px;line-height:1.7;}
 @media(max-width:480px){.coach-bar-row{grid-template-columns:96px 1fr 30px;font-size:12px;}}
+
+/* =====================================================
+   MA FORME EN 3 SECONDES (dashboard + objectifs)
+===================================================== */
+#carteFormeZone:empty{display:none;}
+.forme-card{--fc:#00d4ff;max-width:100%;background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--fc);border-radius:var(--radius);padding:20px 22px;margin-bottom:20px;backdrop-filter:blur(24px);box-shadow:var(--shadow);animation:cardIn 0.5s ease both;}
+.forme-bon{--fc:#10b981;}
+.forme-moyen{--fc:#f59e0b;}
+.forme-bas{--fc:#8b9cf4;}
+.forme-inconnu{--fc:#4a6080;}
+.forme-haut{display:flex;align-items:center;gap:16px;}
+.forme-ring{--p:0;flex:0 0 auto;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--fc) calc(var(--p) * 1%),rgba(255,255,255,0.08) 0);}
+.forme-ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#050c1c;}
+.forme-ring span{position:relative;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--text);}
+.forme-texte{min-width:0;}
+.forme-etat{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--text);line-height:1.1;}
+.forme-sous{font-size:13px;color:var(--text-muted);line-height:1.5;margin-top:4px;}
+.forme-semaine{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--text-muted);}
+.forme-semaine strong{color:var(--text);}
+.forme-pts{display:inline-flex;gap:6px;font-size:16px;line-height:1;}
+.forme-pt-fait{color:#10b981;}
+.forme-pt-rate{color:#ef4444;}
+.forme-pt-imprevu{color:#f59e0b;}
+.forme-pt-non-suivi{color:#4a6080;}
+.forme-pt-a-venir{color:rgba(74,96,128,0.55);}
+.forme-next{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px 16px;background:var(--bg-inner);border:1px solid var(--border);border-radius:var(--radius-sm);text-decoration:none;color:var(--text);transition:var(--transition);}
+a.forme-next:hover{border-color:var(--border-bright);transform:translateY(-1px);}
+.forme-next-vide{font-size:13px;color:var(--text-muted);}
+.forme-next-emoji{font-size:30px;line-height:1;}
+.forme-next-txt{display:flex;flex-direction:column;min-width:0;flex:1;}
+.forme-next-txt small{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);font-weight:700;}
+.forme-next-txt strong{font-size:15px;color:var(--text);margin-top:2px;overflow-wrap:anywhere;}
+.forme-next-fleche{color:var(--accent);font-size:18px;}
+.forme-score{margin-top:12px;font-size:13px;color:var(--text-muted);}
+.forme-score strong{color:var(--text);}
+.forme-up{color:#10b981;font-weight:700;}
+.forme-down{color:#ef4444;font-weight:700;}
+.forme-vide{display:flex;align-items:center;gap:16px;--fc:#00d4ff;}
+.forme-vide-emoji{font-size:34px;line-height:1;}
+.forme-vide p{font-size:14px;color:var(--text);line-height:1.5;margin-bottom:6px;}
+.forme-vide a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none;}
+.forme-vide a:hover{text-decoration:underline;}
+
+/* =====================================================
+   CALENDRIER : suivi des séances, séances adaptées, bannière
+===================================================== */
+.cal-legende{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-muted);margin:0 0 12px;align-items:center;}
+.cal-legende-aide{margin-left:auto;font-style:italic;opacity:0.85;}
+.cal-badge{margin-left:4px;font-size:11px;font-weight:400;}
+.cal-cell-clickable{cursor:pointer;}
+.cal-st-fait{background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.35);}
+.cal-st-rate{background:rgba(239,68,68,0.09);border-color:rgba(239,68,68,0.3);}
+.cal-st-imprevu{background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.35);}
+.cal-st-imprevu .cal-cell-label{text-decoration:line-through;opacity:0.6;}
+.cal-st-rate .cal-cell-label{opacity:0.7;}
+.cal-adapt{border-style:dashed;border-color:rgba(0,212,255,0.45);background:rgba(0,212,255,0.05);}
+.cal-banniere{background:rgba(0,212,255,0.07);border:1px solid var(--border-bright);border-radius:var(--radius-sm);padding:16px 18px;margin-bottom:16px;font-size:14px;line-height:1.6;color:var(--text);animation:cardIn 0.4s ease both;}
+.cal-banniere strong{color:var(--accent);font-size:15px;}
+.cal-banniere p{margin:6px 0 0;}
+.cal-banniere .cal-banniere-prudence{font-size:12px;color:var(--text-muted);}
+.cal-banniere-btn{margin-top:10px;background:var(--bg-inner);border:1px solid var(--border-bright);color:var(--text);padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:var(--transition);}
+.cal-banniere-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* Fenêtre d'une séance : adaptation, routine, suivi */
+.seance-popup-adapt{background:rgba(0,212,255,0.07);border:1px solid var(--border-bright);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:16px;font-size:13px;line-height:1.5;color:var(--text);}
+.seance-popup-routine{background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.25);border-radius:var(--radius-sm);padding:14px 16px;margin:18px 0;}
+.seance-popup-routine h4{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#10b981;margin:0 0 8px;}
+.seance-popup-routine p{font-size:13px;color:var(--text);line-height:1.5;margin:0 0 8px;}
+.seance-popup-routine ul{list-style:none;padding:0;margin:0 0 8px;}
+.seance-popup-routine li{font-size:13px;color:var(--text);line-height:1.5;padding:4px 0 4px 18px;position:relative;}
+.seance-popup-routine li::before{content:"•";position:absolute;left:4px;color:#10b981;}
+.seance-popup-routine .routine-prudence{font-size:11.5px;color:var(--text-muted);margin:6px 0 0;font-style:italic;}
+.seance-suivi{margin-top:18px;padding-top:16px;border-top:1px solid var(--border);}
+.seance-suivi h4{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin:0 0 10px;}
+.seance-suivi-btns{display:flex;flex-wrap:wrap;gap:8px;}
+.suivi-btn{flex:1 1 auto;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--border-bright);background:var(--bg-inner);color:var(--text);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:var(--transition);}
+.suivi-btn:hover{transform:translateY(-1px);}
+.suivi-fait:hover{border-color:#10b981;color:#10b981;}
+.suivi-rate:hover{border-color:#ef4444;color:#ef4444;}
+.suivi-imprevu{flex-basis:100%;}
+.suivi-imprevu:hover{border-color:#f59e0b;color:#f59e0b;}
+.seance-suivi-texte{font-size:13px;color:var(--text-muted);line-height:1.5;margin:0 0 10px;}
+
+/* Lien vers « Prépare ta course » (page Objectifs) */
+.course-lien-card{display:flex;align-items:center;gap:16px;max-width:100%;margin:0 0 20px;padding:18px 22px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);text-decoration:none;color:var(--text);backdrop-filter:blur(24px);box-shadow:var(--shadow);transition:var(--transition);}
+.course-lien-card:hover{border-color:var(--border-bright);transform:translateY(-2px);}
+.course-lien-emoji{font-size:34px;line-height:1;}
+.course-lien-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--text-muted);line-height:1.4;}
+.course-lien-fleche{color:var(--accent);font-size:20px;}
+
+/* =====================================================
+   PAGE « PRÉPARE TA COURSE »
+===================================================== */
+.course-card{max-width:700px;margin:0 auto 24px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;backdrop-filter:blur(24px);box-shadow:var(--shadow);}
+.course-card h2{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--text);margin:0 0 16px;}
+.course-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.course-field label{display:block;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;}
+.course-pluie{grid-column:1 / -1;display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--text);cursor:pointer;}
+.course-pluie input,.check-item input{width:22px;height:22px;padding:0;flex:0 0 22px;accent-color:#00d4ff;cursor:pointer;margin:0;}
+.course-dist{margin:16px 0 0;font-size:14px;color:var(--text);}
+.course-dist small{color:var(--text-muted);font-size:12px;}
+.course-meteo{margin-top:16px;padding:14px 16px;background:rgba(0,212,255,0.06);border-left:3px solid var(--accent);border-radius:8px;font-size:13.5px;line-height:1.6;color:var(--text);}
+.course-meteo ul{margin:6px 0 0;padding-left:18px;}
+.course-meteo li{margin-bottom:4px;}
+.check-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;}
+.check-head h2{margin-bottom:8px;}
+.check-compteur{font-size:13px;color:var(--text-muted);}
+.check-compteur strong{color:var(--accent);font-size:15px;}
+.check-barre{height:8px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden;margin-bottom:18px;}
+.check-barre-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#10b981);transition:width 0.3s ease;}
+.check-groupe{margin-bottom:18px;}
+.check-groupe h4{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin:0 0 6px;}
+.check-item{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 4px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.5;color:var(--text);cursor:pointer;}
+.check-item span{flex:1;min-width:0;}
+.check-item.check-fait span{color:var(--text-muted);text-decoration:line-through;}
+.course-btn-reset{background:var(--bg-inner);border:1px solid var(--border-bright);color:var(--text-muted);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:var(--transition);}
+.course-btn-reset:hover{border-color:var(--accent);color:var(--accent);}
+#cNutriRes{margin-top:18px;}
+.nutri-resultats{display:grid;gap:12px;}
+.nutri-seg{background:var(--bg-inner);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;}
+.nutri-seg h4{font-size:14px;color:var(--text);margin:0 0 8px;letter-spacing:0.5px;}
+.nutri-seg p{font-size:13.5px;color:var(--text);line-height:1.6;margin:0 0 4px;}
+.nutri-seg strong{color:var(--accent);}
+.nutri-plage{color:var(--text-muted);font-size:12px;}
+.course-conseils,.course-reflexes{margin:16px 0 0;padding-left:20px;font-size:13.5px;line-height:1.65;color:var(--text);}
+.course-conseils li,.course-reflexes li{margin-bottom:8px;}
+.course-avert{margin-top:16px;padding:14px 16px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:var(--radius-sm);font-size:13px;line-height:1.6;color:var(--gold);}
+.course-avert p{margin:0;}
+.course-avert-jeune{background:rgba(139,156,244,0.09);border-color:rgba(139,156,244,0.3);color:var(--text);margin-bottom:6px;}
+.course-avert-jeune strong{color:#a5b4fc;}
+.course-avert-jeune p{margin:6px 0;}
+.course-avert-jeune ul{margin:6px 0 0;padding-left:18px;}
+.course-avert-jeune li{margin-bottom:4px;}
+.course-lien-analyse{margin-top:14px;font-size:13.5px;color:var(--text-muted);}
+.course-lien-analyse a{color:var(--accent);font-weight:700;text-decoration:none;}
+.calc-info h3{font-size:15px;font-weight:700;color:var(--text);margin:20px 0 6px;}
+
+@media(max-width:600px){
+  .forme-card{padding:16px;}
+  .forme-ring{width:58px;height:58px;}
+  .forme-ring::before{inset:6px;}
+  .forme-ring span{font-size:17px;}
+  .forme-etat{font-size:20px;}
+  .cal-legende-aide{margin-left:0;flex-basis:100%;}
+  .course-card{padding:20px 16px;}
+  .course-grid{grid-template-columns:1fr;}
+  .course-lien-card{padding:16px;}
+  .seance-suivi-btns .suivi-btn{flex-basis:100%;}
+}
+
+/* Bouton « Définir un nouvel objectif » : en bas de la carte (il flottait en haut, par-dessus le titre) */
+#objectifZone .objectif-delete-btn{position:relative;overflow:hidden;display:block;width:100%;margin-top:20px;padding:12px 20px;background:transparent;border:1px dashed rgba(239,68,68,0.35);color:rgba(239,68,68,0.8);border-radius:var(--radius-sm);font-size:13px;font-weight:600;opacity:1;cursor:pointer;}
+#objectifZone .objectif-delete-btn:hover{background:rgba(239,68,68,0.06);border-style:solid;color:#ef4444;transform:none;}
+.course-pluie input,.check-item input{color-scheme:dark;}
+
+/* Ligne d'état de la sauvegarde du plan dans le compte */
+.cloud-etat{margin:14px 0 0;font-size:12.5px;line-height:1.5;color:var(--text-muted);}
+.cloud-etat[hidden]{display:none;}
+.cloud-ok{color:#34d399;}
+.cloud-local,.cloud-hors-ligne{color:var(--text-muted);}
+
+/* =====================================================
+   ACCUEIL : action tout de suite, 3 étapes, exemple de résultat
+===================================================== */
+.landing-ctas-top{margin:-16px 0 36px;align-items:center;}
+.landing-cta-lien{color:var(--accent);font-weight:700;font-size:15px;text-decoration:none;padding:12px 8px;}
+.landing-cta-lien:hover{text-decoration:underline;}
+.landing-section-titre{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:3px;color:var(--text);margin:0 0 16px;font-weight:400;}
+.landing-etapes{list-style:none;padding:0;margin:0 0 40px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:left;}
+.landing-etapes li{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px 16px;}
+.etape-num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(0,212,255,0.12);border:1px solid var(--border-bright);color:var(--accent);font-weight:700;font-size:14px;margin-bottom:10px;}
+.landing-etapes strong{display:block;font-size:15px;color:var(--text);margin-bottom:4px;}
+.landing-etapes p{font-size:13px;color:var(--text-muted);line-height:1.5;margin:0;}
+.landing-exemple{max-width:520px;margin:0 auto 44px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:left;scroll-margin-top:90px;box-shadow:var(--shadow);}
+.landing-exemple h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;font-weight:400;color:var(--text);margin:0 0 14px;text-align:center;}
+.ex-ligne{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--text);}
+.ex-score{color:var(--accent);white-space:nowrap;}
+.ex-global{display:flex;justify-content:space-between;align-items:center;padding:14px 0 6px;font-size:15px;color:var(--text);}
+.ex-global strong{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;color:#34d399;font-weight:400;}
+.ex-niveau{font-size:13.5px;color:var(--text);margin:4px 0 10px;}
+.ex-note{font-size:12px;color:var(--text-muted);font-style:italic;margin:0 0 18px;}
+.landing-exemple .landing-cta{display:block;text-align:center;padding:14px 20px;}
+@media(max-width:600px){
+  .landing-etapes{grid-template-columns:1fr;}
+  .landing-exemple{padding:18px 16px;}
+  .landing-ctas-top{margin-top:-24px;}
+}
+
+/* ===== Installation sur le téléphone (PWA) ===== */
+.pwa-banniere{position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;display:flex;align-items:center;gap:10px;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#0b1530;border:1px solid rgba(0,212,255,.45);box-shadow:0 8px 30px rgba(0,0,0,.5);color:#e8f4ff;font-size:14px;line-height:1.4}
+.pwa-banniere .pwa-texte{flex:1}
+.pwa-banniere .pwa-btn{width:auto;padding:8px 14px;margin:0;font-size:14px;white-space:nowrap}
+.pwa-banniere .pwa-x{width:auto;padding:4px 8px;margin:0;background:transparent;border:none;color:#9fb4cc;font-size:16px;box-shadow:none}
+
+/* ===== Export agenda (.ics) ===== */
+.agenda-bloc{margin:14px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(0,212,255,.25);background:rgba(0,212,255,.05)}
+.agenda-bloc p{margin:0 0 8px;font-size:13px;color:var(--text-muted)}
+.agenda-ligne{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.agenda-ligne input[type=time]{width:auto;min-width:110px;color-scheme:dark}
+.agenda-ligne button{width:auto;margin:0}
+.agenda-note{margin-top:8px !important;font-size:12px !important}

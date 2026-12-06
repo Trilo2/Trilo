@@ -41,9 +41,10 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#00d4ff">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Trilo">
-  <link rel="apple-touch-icon" href="logo-trilo.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
   <link rel="stylesheet" href="style.css">
 
@@ -199,6 +200,48 @@
         <p class="landing-desc" data-i18n="landing.desc">
           Le premier coach IA gratuit pour triathlètes. Analyse tes performances en natation, vélo et course à pied. Obtiens des conseils personnalisés, suis ta progression et compare-toi aux meilleurs.
         </p>
+        <div class="landing-ctas landing-ctas-top">
+          <a href="analyser.html" class="landing-cta landing-cta-free" data-i18n="landing.cta.analyse">📊 Analyser ma séance</a>
+          <a href="#exemple" class="landing-cta-lien" data-i18n="landing.cta.exemple">Voir un exemple ↓</a>
+        </div>
+
+        <!-- COMMENT ÇA MARCHE (3 étapes) -->
+        <h2 class="landing-section-titre" data-i18n="etape.title">Comment ça marche ?</h2>
+        <ol class="landing-etapes">
+          <li>
+            <span class="etape-num">1</span>
+            <strong data-i18n="etape.1.t">Entre ta séance</strong>
+            <p data-i18n="etape.1.d">Distance et temps, ou un fichier de ta montre (.FIT, .GPX, .TCX).</p>
+          </li>
+          <li>
+            <span class="etape-num">2</span>
+            <strong data-i18n="etape.2.t">Reçois ton score</strong>
+            <p data-i18n="etape.2.d">Un score sur 100 par discipline, avec des conseils simples.</p>
+          </li>
+          <li>
+            <span class="etape-num">3</span>
+            <strong data-i18n="etape.3.t">Suis ta progression</strong>
+            <p data-i18n="etape.3.d">Crée un objectif, suis ton plan et vois ta forme semaine après semaine.</p>
+          </li>
+        </ol>
+
+        <!-- EXEMPLE DE RÉSULTAT (valeurs inventées, calculées avec la vraie formule du score) -->
+        <section class="landing-exemple" id="exemple">
+          <h2 data-i18n="ex.titre">Exemple de résultat</h2>
+          <div class="ex-lignes">
+            <div class="ex-ligne"><span data-i18n="ex.swim">🏊 Natation · 1 000 m en 25:00</span><strong class="ex-score">44 / 100</strong></div>
+            <div class="ex-ligne"><span data-i18n="ex.bike">🚴 Vélo · 30 km en 1h15</span><strong class="ex-score">55 / 100</strong></div>
+            <div class="ex-ligne"><span data-i18n="ex.run">🏃 Course · 5 km en 27:30</span><strong class="ex-score">45 / 100</strong></div>
+          </div>
+          <div class="ex-global">
+            <span data-i18n="ex.global">Score global</span>
+            <strong>48 / 100</strong>
+          </div>
+          <p class="ex-niveau"><span data-i18n="ex.level">Niveau 3 🔥 Bon niveau</span> · <span data-i18n="ex.top">💚 Ton sport dominant : vélo</span></p>
+          <p class="ex-note" data-i18n="ex.note">Exemple avec des valeurs inventées : ton score sera calculé avec tes vraies performances.</p>
+          <a href="analyser.html" class="landing-cta landing-cta-free" data-i18n="ex.cta">Calculer mon score →</a>
+        </section>
+
         <div class="landing-features">
           <div class="landing-feature">
             <div class="feature-badge feature-badge-free">GRATUIT</div>
@@ -398,6 +441,7 @@
         <ul>
           <li><a href="analyser.html">Comment ça marche</a></li>
           <li><a href="blog.html">Blog triathlon</a></li>
+          <li><a href="course.html" data-i18n="footer.course">Préparer sa course</a></li>
           <li><a href="premium.html">Trilo Premium</a></li>
           <li><a href="apropos.html">À propos</a></li>
           <li><a href="legal.html">Mentions légales</a></li>
@@ -451,5 +495,6 @@
 
   <script src="langue.js" defer></script>
   <script src="tutoriel.js" defer></script>
+  <script src="pwa.js" defer></script>
 </body>
 </html>

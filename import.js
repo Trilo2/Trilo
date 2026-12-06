@@ -45,6 +45,12 @@ document.addEventListener("DOMContentLoaded", () => {
           throw new Error(IL("Format non reconnu", "Unrecognized format"));
         }
 
+        // Fichier TCX multisport : une discipline par activité
+        if (donnees && donnees.liste) {
+          remplirPlusieurs(donnees.liste);
+          return;
+        }
+
         if (!donnees || !donnees.distance || !donnees.duree) {
           throw new Error(IL("Impossible de lire la distance ou le temps", "Could not read distance or time"));
         }
@@ -88,95 +94,134 @@ function lireGPX(contenu) {
   const parser = new DOMParser();
   const xml = parser.parseFromString(contenu, "text/xml");
 
-  // Récupérer tous les points de tracé
-  const trkpts = xml.getElementsByTagName("trkpt");
-  if (trkpts.length < 2) {
-    // Essayer les waypoints ou routepoints
-    const rtepts = xml.getElementsByTagName("rtept");
-    if (rtepts.length < 2) return null;
+  // Chaque segment (<trkseg>) est lu séparément : on ne relie pas la fin d'un segment
+  // au début du suivant. Sans segment, on prend les points de trace, puis ceux d'une route.
+  let segments = Array.from(xml.getElementsByTagName("trkseg"))
+    .map(seg => Array.from(seg.getElementsByTagName("trkpt")))
+    .filter(seg => seg.length > 0);
+  if (!segments.length) {
+    const pts = Array.from(xml.getElementsByTagName("trkpt"));
+    if (pts.length) segments = [pts];
   }
+  if (!segments.length) {
+    const pts = Array.from(xml.getElementsByTagName("rtept"));
+    if (pts.length) segments = [pts];
+  }
+  if (segments.reduce((n, seg) => n + seg.length, 0) < 2) return null;
 
-  const points = trkpts.length >= 2 ? trkpts : xml.getElementsByTagName("rtept");
-
-  // Calculer la distance totale (formule de Haversine entre chaque point)
-  let distance = 0;
-  let premierTemps = null;
-  let dernierTemps = null;
+  let distance = 0;     // mètres
+  let duree = 0;        // secondes de déplacement (les pauses sont retirées)
+  let pauses = 0;       // secondes de pause retirées
+  let aDesTemps = false;
   const altitudes = [];
 
-  for (let i = 0; i < points.length; i++) {
-    const lat = parseFloat(points[i].getAttribute("lat"));
-    const lon = parseFloat(points[i].getAttribute("lon"));
+  for (const seg of segments) {
+    let prec = null;
+    for (const pt of seg) {
+      const lat = parseFloat(pt.getAttribute("lat"));
+      const lon = parseFloat(pt.getAttribute("lon"));
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
 
-    // Altitude
-    const eleEl = points[i].getElementsByTagName("ele")[0];
-    if (eleEl) altitudes.push(parseFloat(eleEl.textContent));
+      const eleEl = pt.getElementsByTagName("ele")[0];
+      if (eleEl) { const a = parseFloat(eleEl.textContent); if (Number.isFinite(a)) altitudes.push(a); }
 
-    // Temps
-    const timeEl = points[i].getElementsByTagName("time")[0];
-    if (timeEl) {
-      const t = new Date(timeEl.textContent);
-      if (!premierTemps) premierTemps = t;
-      dernierTemps = t;
-    }
+      const timeEl = pt.getElementsByTagName("time")[0];
+      const t = timeEl ? new Date(timeEl.textContent.trim()).getTime() : NaN;
 
-    // Distance avec le point précédent
-    if (i > 0) {
-      const latPrev = parseFloat(points[i-1].getAttribute("lat"));
-      const lonPrev = parseFloat(points[i-1].getAttribute("lon"));
-      distance += haversine(latPrev, lonPrev, lat, lon);
+      if (prec) {
+        const d = haversine(prec.lat, prec.lon, lat, lon);
+        const dt = (Number.isFinite(t) && Number.isFinite(prec.t)) ? (t - prec.t) / 1000 : NaN;
+        if (Number.isFinite(dt)) {
+          if (dt < 0) { prec = { lat, lon, t }; continue; }          // horloge qui recule : on repart d'ici
+          const vitesse = dt > 0 ? d / dt : 0;
+          if (dt > 0 && vitesse > 50) continue;                       // saut GPS (> 180 km/h) : point ignoré
+          if (dt > 60 && vitesse < 1) {                               // montre en pause : on ne compte ni temps ni distance
+            pauses += dt; prec = { lat, lon, t }; continue;
+          }
+          duree += dt; aDesTemps = true;
+        }
+        distance += d;
+      }
+      prec = { lat, lon, t };
     }
   }
 
-  // Durée en secondes
-  let duree = null;
-  if (premierTemps && dernierTemps) {
-    duree = (dernierTemps - premierTemps) / 1000;
-  }
-
-  // Détecter le sport depuis le type de trace
-  const type = detecterSportGPX(xml);
-
-  return { distance, duree, sport: type, denivele: calculerDenivele(altitudes) };
+  return {
+    distance,
+    duree: aDesTemps ? duree : null,
+    sport: detecterSportGPX(xml),
+    denivele: calculerDenivele(altitudes),
+    pauses: Math.round(pauses)
+  };
 }
 
 // ============================================
 // LIRE UN FICHIER TCX (Garmin)
+// Une activité = un sport. Un fichier multisport (<MultiSportSession>) contient
+// une activité par discipline : on les importe toutes (comme pour le .fit).
 // ============================================
-function lireTCX(contenu) {
-  const parser = new DOMParser();
-  const xml = parser.parseFromString(contenu, "text/xml");
-
-  // TCX a souvent les totaux directement !
+function lireActiviteTCX(noeud, premiereDuMultisport) {
   let distance = 0;
   let duree = 0;
-
-  // Distance totale (somme des laps ou DistanceMeters)
-  const distanceEls = xml.getElementsByTagName("DistanceMeters");
-  const laps = xml.getElementsByTagName("Lap");
+  const laps = noeud.getElementsByTagName("Lap");
 
   if (laps.length > 0) {
-    // Additionner les laps (plus fiable)
+    // Additionner les tours (le temps d'un tour ne compte pas les pauses de la montre)
     for (let i = 0; i < laps.length; i++) {
       const d = laps[i].getElementsByTagName("DistanceMeters")[0];
       const t = laps[i].getElementsByTagName("TotalTimeSeconds")[0];
-      if (d) distance += parseFloat(d.textContent);
-      if (t) duree += parseFloat(t.textContent);
+      if (d) distance += parseFloat(d.textContent) || 0;
+      if (t) duree += parseFloat(t.textContent) || 0;
     }
-  } else if (distanceEls.length > 0) {
-    // Prendre la dernière distance cumulée
-    distance = parseFloat(distanceEls[distanceEls.length - 1].textContent);
+  }
+  const distEls = noeud.getElementsByTagName("DistanceMeters");
+  if (!distance && distEls.length > 0) {
+    distance = parseFloat(distEls[distEls.length - 1].textContent) || 0; // dernière distance cumulée
+  }
+  if (!duree) {
+    // Pas de durée par tour : on prend l'écart entre le premier et le dernier point
+    const times = noeud.getElementsByTagName("Time");
+    if (times.length >= 2) {
+      const t0 = new Date(times[0].textContent.trim()).getTime();
+      const t1 = new Date(times[times.length - 1].textContent.trim()).getTime();
+      if (Number.isFinite(t0) && Number.isFinite(t1) && t1 > t0) duree = (t1 - t0) / 1000;
+    }
   }
 
-  // Altitudes (D+)
-  const altEls = xml.getElementsByTagName("AltitudeMeters");
+  const altEls = noeud.getElementsByTagName("AltitudeMeters");
   const altitudes = [];
   for (let i = 0; i < altEls.length; i++) altitudes.push(parseFloat(altEls[i].textContent));
 
-  // Détecter le sport
-  const sport = detecterSportTCX(xml);
+  // Sport : le TCX n'a que Running / Biking / Other. Dans un fichier multisport,
+  // « Other » en première position est la natation (cas des montres Garmin).
+  let sport = sportDepuisTexte(noeud.getAttribute ? noeud.getAttribute("Sport") : "");
+  if (!sport && premiereDuMultisport && /other/i.test((noeud.getAttribute && noeud.getAttribute("Sport")) || "")) sport = "natation";
 
   return { distance, duree, sport, denivele: calculerDenivele(altitudes) };
+}
+
+function lireTCX(contenu) {
+  const parser = new DOMParser();
+  const xml = parser.parseFromString(contenu, "text/xml");
+  const activites = Array.from(xml.getElementsByTagName("Activity"));
+  const multisport = xml.getElementsByTagName("MultiSportSession").length > 0;
+
+  if (activites.length > 1 && multisport) {
+    const liste = activites
+      .map((a, i) => lireActiviteTCX(a, i === 0))
+      .filter(a => a.distance > 0 && a.duree > 0);
+    if (liste.length > 1) return { liste };
+    if (liste.length === 1) return liste[0];
+    return null;
+  }
+
+  const premiere = activites.length ? lireActiviteTCX(activites[0], false) : lireActiviteTCX(xml, false);
+  if (activites.length > 1) {
+    premiere.note = IL(
+      `Le fichier contient ${activites.length} activités : seule la première est importée.`,
+      `The file contains ${activites.length} activities: only the first one is imported.`);
+  }
+  return premiere;
 }
 
 // ============================================
@@ -457,30 +502,29 @@ function remplirPlusieurs(liste) {
 // ============================================
 // DÉTECTER LE SPORT
 // ============================================
+// Texte de type de sport (GPX, TCX) → "natation" | "velo" | "course" | null
+// Exemples réels : running, trail_running, road_biking, cycling, virtual_ride,
+// open_water_swimming, lap_swimming, Biking, Running...
+function sportDepuisTexte(texte) {
+  const t = String(texte || "").toLowerCase();
+  if (/swim|natation|nage/.test(t)) return "natation";
+  if (/bik|cycl|velo|vélo|ride|vtt|gravel/.test(t)) return "velo";
+  if (/run|course|jog|footing/.test(t)) return "course";
+  return null;
+}
+
 function detecterSportGPX(xml) {
-  // Chercher dans les balises type
   const types = xml.getElementsByTagName("type");
   for (let i = 0; i < types.length; i++) {
-    const t = types[i].textContent.toLowerCase();
-    if (t.includes("swim") || t.includes("natation")) return "natation";
-    if (t.includes("bike") || t.includes("cycl") || t.includes("velo") || t.includes("ride")) return "velo";
-    if (t.includes("run") || t.includes("course") || t.includes("jog")) return "course";
+    const sport = sportDepuisTexte(types[i].textContent);
+    if (sport) return sport;
   }
-  return null; // sport inconnu
+  return null; // sport inconnu : l'utilisateur choisit
 }
 
 function detecterSportTCX(xml) {
   const activities = xml.getElementsByTagName("Activity");
-  if (activities.length > 0) {
-    const sport = activities[0].getAttribute("Sport");
-    if (sport) {
-      const s = sport.toLowerCase();
-      if (s.includes("swim") || s.includes("natation")) return "natation";
-      if (s.includes("bik") || s.includes("cycl") || s.includes("ride")) return "velo";
-      if (s.includes("run") || s.includes("course")) return "course";
-    }
-  }
-  return null;
+  return activities.length > 0 ? sportDepuisTexte(activities[0].getAttribute("Sport")) : null;
 }
 
 // ============================================
@@ -504,16 +548,17 @@ function remplirChamps(donnees) {
   const resultZone = document.getElementById("importResult");
   const { distance, duree, sport, denivele = 0 } = donnees;
 
-  // Convertir la durée en format mm:ss ou h:mm:ss
-  const h = Math.floor(duree / 3600);
-  const m = Math.floor((duree % 3600) / 60);
-  const s = Math.round(duree % 60);
-  let tempsStr;
-  if (h > 0) {
-    tempsStr = `${h}:${m.toString().padStart(2,"0")}:${s.toString().padStart(2,"0")}`;
-  } else {
-    tempsStr = `${m}:${s.toString().padStart(2,"0")}`;
+  // Durée au format mm:ss ou h:mm:ss (arrondie d'abord, pour ne jamais écrire « 0:60 »)
+  const tempsStr = formaterTempsImport(duree);
+
+  // Notes pour être transparent sur ce qui a été lu
+  const notes = [];
+  if (donnees.pauses > 0) {
+    notes.push(`⏸️ ${IL("Pauses retirées du temps", "Pauses removed from the time")} : ${formaterTempsImport(donnees.pauses)}`);
   }
+  if (donnees.note) notes.push(donnees.note);
+  const notesHtml = notes.length
+    ? `<p style="margin-top:8px;font-size:12px;color:var(--text-muted);">${notes.join("<br>")}</p>` : "";
 
   // Déterminer quel sport remplir
   let sportDetecte = sport;
@@ -542,6 +587,7 @@ function remplirChamps(donnees) {
     resultZone.innerHTML = `
       <div class="import-success">
         ✅ ${IL("Fichier lu !", "File read!")} ${IL("Distance", "Distance")} : <strong>${distKm} km</strong>, ${IL("Temps", "Time")} : <strong>${tempsStr}</strong>
+        ${notesHtml}
         <p style="margin-top:10px;font-size:13px;">${IL("Quel sport est-ce ?", "Which sport is it?")}</p>
         <div class="import-sport-choix">
           <button onclick="window._triloRemplirSport('natation', ${Math.round(distance)}, '${tempsStr}')">🏊 ${IL("Natation", "Swim")}</button>
@@ -558,6 +604,7 @@ function remplirChamps(donnees) {
     <div class="import-success">
       ✅ ${IL("Activité importée !", "Activity imported!")}<br>
       <strong>${sportNom}</strong> · ${distAffiche} · ${tempsStr}${denivele > 0 && sport !== "natation" ? ` · ${IL("D+", "Elev.")} ${denivele} m` : ""}
+      ${notesHtml}
       <p style="margin-top:8px;font-size:13px;color:var(--text-muted);">${IL("Les champs sont remplis. Clique sur Analyser !", "Fields are filled. Click Analyze!")}</p>
     </div>`;
 }
